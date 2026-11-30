@@ -85,3 +85,24 @@ def test_atendimento_encerrado_nao_pode_avancar() -> None:
 
     resposta = client.post(url)
     assert resposta.status_code == 409
+
+
+def test_atendimento_encerrado_nao_aparece_na_fila() -> None:
+    resposta = client.post(
+        "/triagens",
+        json={"nome_paciente": "Pedro", "sinais_vitais": _payload_sinais_vitais()},
+    )
+    assert resposta.status_code == 201
+    atendimento_id = resposta.json()["id"]
+
+    resposta_fila = client.get("/fila")
+    assert resposta_fila.status_code == 200
+    assert any(item["id"] == atendimento_id for item in resposta_fila.json())
+
+    url = f"/atendimentos/{atendimento_id}/avancar"
+    assert client.post(url).status_code == 200
+    assert client.post(url).status_code == 200
+
+    resposta_fila = client.get("/fila")
+    assert resposta_fila.status_code == 200
+    assert all(item["id"] != atendimento_id for item in resposta_fila.json())
