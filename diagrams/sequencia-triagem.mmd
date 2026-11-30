@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor Enfermeiro
+    participant Router as Router (interface/api)
+    participant UseCase as RegistrarTriagem (application)
+    participant Estrategia as EstrategiaDeRisco (domain)
+    participant Atendimento as Atendimento (domain, state)
+    participant Repo as Repositório (infrastructure)
+    participant Notificador as Notificador (infrastructure)
+    participant Setor as Equipe do setor
+
+    Enfermeiro->>Router: POST /triagens (sintomas, sinais vitais)
+    Router->>UseCase: executar(dados da triagem)
+    UseCase->>Estrategia: classificar(sinais vitais)
+    Estrategia-->>UseCase: nível de prioridade
+    UseCase->>Atendimento: iniciar_triagem(prioridade)
+    Atendimento-->>UseCase: estado = TRIADO
+    UseCase->>Repo: salvar(atendimento)
+    UseCase->>Notificador: notificar(atendimento triado)
+    Notificador-->>Setor: encaminhamento (prioridade, setor destino)
+    UseCase-->>Router: atendimento criado
+    Router-->>Enfermeiro: 201 Created
