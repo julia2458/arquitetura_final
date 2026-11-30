@@ -135,6 +135,9 @@ sequenceDiagram
 
 Fonte: `diagrams/sequencia-triagem.mmd`.
 
-> Este fluxo ainda não está implementado em código — os casos de uso, estratégias de risco e
-> máquina de estados chegam no próximo PR (`feat/dominio-triagem`), que vai linkar cada caixa deste
-> diagrama ao trecho de código correspondente.
+Este fluxo está implementado em
+[`application/registrar_triagem.py`](https://github.com/julia2458/arquitetura_final/blob/c2c6c099ba0edbd01780779b7dcc42c14dba9b42/src/triagem/application/registrar_triagem.py)
+(caso de uso), com a estratégia de risco em `domain/risco/manchester.py`, a máquina de estados em
+`domain/atendimento.py` e `domain/estados.py`, e exposto por
+`interface/api/routers/triagens.py`. Cada caixa do diagrama corresponde a um desses arquivos — ver
+`docs/4-solid.md` e `docs/6-gof.md` para o detalhamento classe a classe.

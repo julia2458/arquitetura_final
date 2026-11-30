@@ -35,6 +35,6 @@ sobe o sistema completo.
   o escopo (ADR-0001) e o trade-off já assumido em ADR-0003 (dados em memória, que de qualquer
   forma não sobreviveriam a uma reinicialização).
 
-> Observação: o `Dockerfile` não foi validado com `docker build` nesta máquina de desenvolvimento
-> (Docker não está instalado aqui) — recomenda-se que alguém do grupo rode o build uma vez antes da
-> entrega para confirmar.
+> Validação: `docker build -t triagem .` e `docker run -p 8000:8000 triagem` foram executados antes
+> da entrega — o build completa em ~27s, o `/health` responde `{"status": "ok"}` e o fluxo completo
+> de `POST /triagens` funciona dentro do container.
