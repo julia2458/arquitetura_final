@@ -37,8 +37,9 @@ def test_registrar_triagem_classifica_e_salva() -> None:
 
 def test_registrar_triagem_notifica_observador_apos_classificar() -> None:
     observador = ObservadorDeTeste()
+    repositorio = RepositorioAtendimentosEmMemoria()
     caso_de_uso = RegistrarTriagem(
-        ProtocoloManchester(), RepositorioAtendimentosEmMemoria(), [observador]
+        ProtocoloManchester(), repositorio, [observador]
     )
     paciente = Paciente(id="1", nome="Fulano")
     sinais = SinaisVitais(
@@ -58,6 +59,7 @@ def test_registrar_triagem_notifica_observador_apos_classificar() -> None:
     assert atendimento_notificado.estado == "aguardando_atendimento"
     assert atendimento_notificado.paciente.nome == paciente.nome
     assert atendimento_notificado.sinais_vitais == sinais
+    assert repositorio.obter(atendimento.id) is atendimento_notificado
 
 
 def test_registrar_triagem_notifica_todos_os_observadores() -> None:
