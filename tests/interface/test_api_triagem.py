@@ -1,0 +1,42 @@
+from fastapi.testclient import TestClient
+
+from triagem.interface.api.main import app
+
+client = TestClient(app)
+
+
+def _payload_sinais_vitais(**sobrescritas: object) -> dict:
+    base = {
+        "frequencia_cardiaca": 80,
+        "pressao_sistolica": 120,
+        "saturacao_oxigenio": 98,
+        "nivel_dor": 0,
+        "consciente": True,
+    }
+    base.update(sobrescritas)
+    return base
+
+
+def test_fluxo_completo_de_triagem() -> None:
+    resposta = client.post(
+        "/triagens",
+        json={"nome_paciente": "Fulano", "sinais_vitais": _payload_sinais_vitais()},
+    )
+    assert resposta.status_code == 201
+    corpo = resposta.json()
+    assert corpo["estado"] == "aguardando_atendimento"
+    atendimento_id = corpo["id"]
+
+    resposta_fila = client.get("/fila")
+    assert resposta_fila.status_code == 200
+    assert any(item["id"] == atendimento_id for item in resposta_fila.json())
+
+    resposta_avanco = client.post(f"/atendimentos/{atendimento_id}/avancar")
+    assert resposta_avanco.status_code == 200
+    assert resposta_avanco.json()["estado"] == "em_atendimento"
+
+
+def test_avancar_atendimento_inexistente_retorna_404() -> None:
+    resposta = client.post("/atendimentos/id-que-nao-existe/avancar")
+
+    assert resposta.status_code == 404
