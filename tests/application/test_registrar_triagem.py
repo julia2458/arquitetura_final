@@ -58,3 +58,26 @@ def test_registrar_triagem_notifica_observador_apos_classificar() -> None:
     assert atendimento_notificado.estado == "aguardando_atendimento"
     assert atendimento_notificado.paciente.nome == paciente.nome
     assert atendimento_notificado.sinais_vitais == sinais
+
+
+def test_registrar_triagem_notifica_todos_os_observadores() -> None:
+    primeiro_observador = ObservadorDeTeste()
+    segundo_observador = ObservadorDeTeste()
+    caso_de_uso = RegistrarTriagem(
+        ProtocoloManchester(),
+        RepositorioAtendimentosEmMemoria(),
+        [primeiro_observador, segundo_observador],
+    )
+    paciente = Paciente(id="1", nome="Fulano")
+    sinais = SinaisVitais(
+        frequencia_cardiaca=80,
+        pressao_sistolica=120,
+        saturacao_oxigenio=98,
+        nivel_dor=2,
+        consciente=True,
+    )
+
+    atendimento = caso_de_uso.executar(paciente, sinais)
+
+    assert primeiro_observador.atendimentos_notificados == [atendimento]
+    assert segundo_observador.atendimentos_notificados == [atendimento]
