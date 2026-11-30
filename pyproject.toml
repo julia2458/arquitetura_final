@@ -27,6 +27,7 @@ where = ["src"]
 line-length = 100
 src = ["src", "tests"]
 target-version = "py312"
+extend-exclude = ["docs", "adrs"]
 
 [tool.ruff.lint]
 select = [
