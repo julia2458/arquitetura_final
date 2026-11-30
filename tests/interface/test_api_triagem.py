@@ -52,3 +52,20 @@ def test_sinais_vitais_fora_da_faixa_retorna_422() -> None:
     )
 
     assert resposta.status_code == 422
+
+
+def test_atendimento_avanca_ate_encerramento() -> None:
+    resposta = client.post(
+        "/triagens",
+        json={"nome_paciente": "Maria", "sinais_vitais": _payload_sinais_vitais()},
+    )
+    assert resposta.status_code == 201
+    atendimento_id = resposta.json()["id"]
+
+    resposta = client.post(f"/atendimentos/{atendimento_id}/avancar")
+    assert resposta.status_code == 200
+    assert resposta.json()["estado"] == "em_atendimento"
+
+    resposta = client.post(f"/atendimentos/{atendimento_id}/avancar")
+    assert resposta.status_code == 200
+    assert resposta.json()["estado"] == "encerrado"
