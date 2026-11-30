@@ -2,6 +2,7 @@ from triagem.application.registrar_triagem import RegistrarTriagem
 from triagem.domain.atendimento import Atendimento
 from triagem.domain.paciente import Paciente
 from triagem.domain.ports import ObservadorDeAtendimento
+from triagem.domain.prioridade import Prioridade
 from triagem.domain.risco.manchester import ProtocoloManchester
 from triagem.domain.sinais_vitais import SinaisVitais
 from triagem.infrastructure.repositorio_memoria import RepositorioAtendimentosEmMemoria
@@ -53,5 +54,5 @@ def test_registrar_triagem_notifica_observador_apos_classificar() -> None:
     assert len(observador.atendimentos_notificados) == 1
     atendimento_notificado = observador.atendimentos_notificados[0]
     assert atendimento_notificado is atendimento
-    assert atendimento_notificado.prioridade is not None
+    assert atendimento_notificado.prioridade is Prioridade.LARANJA
     assert atendimento_notificado.estado == "aguardando_atendimento"
