@@ -106,3 +106,24 @@ def test_atendimento_encerrado_nao_aparece_na_fila() -> None:
     resposta_fila = client.get("/fila")
     assert resposta_fila.status_code == 200
     assert all(item["id"] != atendimento_id for item in resposta_fila.json())
+
+
+def test_paciente_em_atendimento_permanece_na_fila() -> None:
+    resposta = client.post(
+        "/triagens",
+        json={"nome_paciente": "Joao", "sinais_vitais": _payload_sinais_vitais()},
+    )
+    assert resposta.status_code == 201
+    atendimento_id = resposta.json()["id"]
+
+    resposta_fila = client.get("/fila")
+    assert resposta_fila.status_code == 200
+    assert any(item["id"] == atendimento_id for item in resposta_fila.json())
+
+    resposta = client.post(f"/atendimentos/{atendimento_id}/avancar")
+    assert resposta.status_code == 200
+    assert resposta.json()["estado"] == "em_atendimento"
+
+    resposta_fila = client.get("/fila")
+    assert resposta_fila.status_code == 200
+    assert any(item["id"] == atendimento_id for item in resposta_fila.json())
