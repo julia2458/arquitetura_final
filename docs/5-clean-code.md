@@ -13,15 +13,15 @@ clínica entende o nome de cada estado sem olhar o código.
 ## Funções pequenas, uma responsabilidade, poucos parâmetros
 
 [`application/avancar_atendimento.py`](https://github.com/julia2458/arquitetura_final/blob/c2c6c099ba0edbd01780779b7dcc42c14dba9b42/src/triagem/application/avancar_atendimento.py)
-— `AvancarAtendimento.executar` tem uma única responsabilidade (buscar, avançar, salvar) em 5
-linhas, 1 parâmetro além de `self`. Nenhum método de caso de uso neste projeto passa de ~10 linhas
-ou 3 parâmetros.
+— `AvancarAtendimento.executar` tem uma única responsabilidade (buscar, avançar, salvar) em 7
+linhas de corpo, 1 parâmetro além de `self`. Nenhum método de caso de uso neste projeto passa de
+~10 linhas ou 3 parâmetros.
 
 ## Ausência de duplicação relevante
 
 A conversão `Atendimento` (domínio) → `AtendimentoSaida` (resposta HTTP) existe em **um** lugar
 só —
-[`interface/api/schemas.py#L20-L29`](https://github.com/julia2458/arquitetura_final/blob/c2c6c099ba0edbd01780779b7dcc42c14dba9b42/src/triagem/interface/api/schemas.py#L20-L29),
+[`interface/api/schemas.py#L26-L36`](https://github.com/julia2458/arquitetura_final/blob/c2c6c099ba0edbd01780779b7dcc42c14dba9b42/src/triagem/interface/api/schemas.py#L26-L36),
 no método de fábrica `AtendimentoSaida.a_partir_do_dominio` — os três routers (`triagens.py`,
 `fila.py`, `atendimentos.py`) chamam esse método em vez de repetir a montagem do dicionário de
 resposta.
