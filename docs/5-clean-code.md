@@ -69,6 +69,10 @@ por handlers explícitos em
 e traduzidas para HTTP 404/409 — nenhum `except Exception` genérico escondendo o motivo real do
 erro (coberto por `tests/interface/test_api_triagem.py::test_avancar_atendimento_inexistente_retorna_404`).
 
+O erro HTTP 409 também é coberto pelo teste
+`tests/interface/test_api_triagem.py::test_atendimento_encerrado_nao_pode_avancar`,
+que verifica a tentativa de avançar um atendimento já encerrado.
+
 ## Linter
 
 Ferramenta: [`ruff`](https://docs.astral.sh/ruff/), regras ligadas em `pyproject.toml`
@@ -77,16 +81,17 @@ Ferramenta: [`ruff`](https://docs.astral.sh/ruff/), regras ligadas em `pyproject
 ```bash
 ruff check .          # lint
 ruff format --check . # formatação
-pytest                # suíte de testes (15 testes)
+pytest                # suíte de testes
 ```
 
 O `main` passa sem erro — o workflow `.github/workflows/lint.yml` roda essas três checagens em
 todo PR, e a branch `main` está protegida para exigir o check `ruff` verde antes do merge.
 
-Os 15 testes cobrem: health check (1); regra de classificação de risco do protocolo Manchester —
-paciente inconsciente, saturação baixa, dor alta, sinais normais (4); ciclo de vida do atendimento
-via máquina de estados — transição completa, avançar antes de triar, avançar após encerrado,
-notificação do observador a cada transição (4); contagem de transições por estado no coletor de
-métricas (1); caso de uso de registrar triagem (1); ordenação da fila por prioridade (1); e o fluxo
-HTTP completo — criar, avançar, atendimento inexistente (404), sinais vitais fora da faixa (422)
-(3).
+Os testes cobrem: health check; classificação de risco do protocolo Manchester;
+ciclo de vida do atendimento; notificação dos observadores; coleta de métricas;
+registro de triagem; ordenação da fila por prioridade; e o fluxo HTTP da API.
+
+Os testes da API também verificam o ciclo de vida completo do atendimento,
+o retorno HTTP 409 em transições inválidas, a permanência de pacientes em
+atendimento na fila, a remoção de atendimentos encerrados e a integridade
+da fila após uma tentativa de transição inválida.
