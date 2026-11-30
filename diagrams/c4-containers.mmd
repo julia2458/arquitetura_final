@@ -3,13 +3,10 @@ flowchart TB
     equipeSetor["Equipe do setor<br/>(ator)"]
 
     subgraph sistema["Sistema de Triagem de Pronto-Socorro (monolito modular)"]
-        api["API HTTP<br/>(FastAPI / Python)"]
-        armazenamento["Armazenamento de pacientes<br/>e atendimentos<br/>(repositório em memória)"]
+        api["API HTTP<br/>(FastAPI / Python)<br/><br/>inclui o armazenamento em memória —<br/>não é um container separado (ver nível 3)"]
     end
 
     enfermeiro -- "chamada HTTP (REST/JSON)" --> api
-    api -- "chamada (in-process)" --> armazenamento
     api -- "fluxo: notificação de<br/>encaminhamento" --> equipeSetor
 
     style api fill:#1f6feb,color:#fff
-    style armazenamento fill:#2ea043,color:#fff

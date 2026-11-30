@@ -1,0 +1,25 @@
+classDiagram
+    class Atendimento {
+        -_estado: EstadoAtendimento
+        +triar(prioridade)
+        +avancar()
+    }
+    class EstadoAtendimento {
+        <<abstract>>
+        +triar(atendimento, prioridade)
+        +avancar(atendimento)
+    }
+    class AguardandoTriagem
+    class AguardandoAtendimento
+    class EmAtendimento
+    class Encerrado
+
+    Atendimento --> EstadoAtendimento : delega para
+    EstadoAtendimento <|-- AguardandoTriagem
+    EstadoAtendimento <|-- AguardandoAtendimento
+    EstadoAtendimento <|-- EmAtendimento
+    EstadoAtendimento <|-- Encerrado
+
+    AguardandoTriagem --> AguardandoAtendimento : triar()
+    AguardandoAtendimento --> EmAtendimento : avancar()
+    EmAtendimento --> Encerrado : avancar()

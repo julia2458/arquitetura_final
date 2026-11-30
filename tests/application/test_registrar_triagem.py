@@ -1,0 +1,24 @@
+from triagem.application.registrar_triagem import RegistrarTriagem
+from triagem.domain.paciente import Paciente
+from triagem.domain.risco.manchester import ProtocoloManchester
+from triagem.domain.sinais_vitais import SinaisVitais
+from triagem.infrastructure.repositorio_memoria import RepositorioAtendimentosEmMemoria
+
+
+def test_registrar_triagem_classifica_e_salva() -> None:
+    repositorio = RepositorioAtendimentosEmMemoria()
+    caso_de_uso = RegistrarTriagem(ProtocoloManchester(), repositorio, observadores=[])
+
+    paciente = Paciente(id="1", nome="Fulano")
+    sinais = SinaisVitais(
+        frequencia_cardiaca=130,
+        pressao_sistolica=120,
+        saturacao_oxigenio=98,
+        nivel_dor=0,
+        consciente=True,
+    )
+
+    atendimento = caso_de_uso.executar(paciente, sinais)
+
+    assert atendimento.estado == "aguardando_atendimento"
+    assert repositorio.obter(atendimento.id) is atendimento

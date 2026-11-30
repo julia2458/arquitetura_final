@@ -27,6 +27,7 @@ where = ["src"]
 line-length = 100
 src = ["src", "tests"]
 target-version = "py312"
+extend-exclude = ["docs", "adrs"]
 
 [tool.ruff.lint]
 select = [
@@ -40,6 +41,9 @@ select = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["triagem"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
