@@ -1,8 +1,18 @@
 from triagem.application.registrar_triagem import RegistrarTriagem
+from triagem.domain.atendimento import Atendimento
 from triagem.domain.paciente import Paciente
+from triagem.domain.ports import ObservadorDeAtendimento
 from triagem.domain.risco.manchester import ProtocoloManchester
 from triagem.domain.sinais_vitais import SinaisVitais
 from triagem.infrastructure.repositorio_memoria import RepositorioAtendimentosEmMemoria
+
+
+class ObservadorDeTeste(ObservadorDeAtendimento):
+    def __init__(self) -> None:
+        self.atendimentos_notificados: list[Atendimento] = []
+
+    def notificar(self, atendimento: Atendimento) -> None:
+        self.atendimentos_notificados.append(atendimento)
 
 
 def test_registrar_triagem_classifica_e_salva() -> None:
@@ -22,3 +32,26 @@ def test_registrar_triagem_classifica_e_salva() -> None:
 
     assert atendimento.estado == "aguardando_atendimento"
     assert repositorio.obter(atendimento.id) is atendimento
+
+
+def test_registrar_triagem_notifica_observador_apos_classificar() -> None:
+    observador = ObservadorDeTeste()
+    caso_de_uso = RegistrarTriagem(
+        ProtocoloManchester(), RepositorioAtendimentosEmMemoria(), [observador]
+    )
+    paciente = Paciente(id="1", nome="Fulano")
+    sinais = SinaisVitais(
+        frequencia_cardiaca=130,
+        pressao_sistolica=120,
+        saturacao_oxigenio=98,
+        nivel_dor=0,
+        consciente=True,
+    )
+
+    atendimento = caso_de_uso.executar(paciente, sinais)
+
+    assert len(observador.atendimentos_notificados) == 1
+    atendimento_notificado = observador.atendimentos_notificados[0]
+    assert atendimento_notificado is atendimento
+    assert atendimento_notificado.prioridade is not None
+    assert atendimento_notificado.estado == "aguardando_atendimento"
