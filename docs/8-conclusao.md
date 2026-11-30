@@ -25,13 +25,12 @@ explicitamente — commits distribuídos ao longo do desenvolvimento, com todos 
 abrindo e revisando PRs — e é o maior risco deste trabalho, porque o histórico do GitHub é parte
 da nota.
 
-O fluxo de PRs também teve falhas concretas: o PR #5 foi mergeado sem nenhuma revisão (violando a
-regra de "quem abre não aprova, e alguém revisa antes do merge"), e os PRs #2 a #5 mergearam cada
-um na branch do PR anterior (uma pilha), em vez de na `main` — o que deixou a `main` incompleta até
-percebermos o problema e abrirmos um PR de consolidação (#6) especificamente para isso. Também
-descobrimos, durante a revisão, que as aprovações de alguns PRs não contavam para a regra de
-proteção da branch porque os aprovadores não tinham sido adicionados como colaboradores com
-permissão de escrita no repositório.
+O fluxo de PRs também teve uma falha estrutural: os PRs #2 a #5 mergearam cada um na branch do PR
+anterior (uma pilha), em vez de na `main` — o que deixou a `main` incompleta até percebermos o
+problema e abrirmos um PR de consolidação (#6) especificamente para isso. Também descobrimos, no
+meio do processo, que a aprovação do PR #5 (como a dos demais) só passou a contar para a regra de
+proteção da branch depois de adicionarmos o aprovador como colaborador com permissão de escrita no
+repositório — antes disso, o GitHub mostrava "Merging is blocked" mesmo com a revisão já feita.
 
 O `Dockerfile` (ADR-0004) só foi validado com `docker build` perto do prazo final, não durante o
 desenvolvimento da funcionalidade.
