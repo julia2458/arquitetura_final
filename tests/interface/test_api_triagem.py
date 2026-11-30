@@ -127,3 +127,21 @@ def test_paciente_em_atendimento_permanece_na_fila() -> None:
     resposta_fila = client.get("/fila")
     assert resposta_fila.status_code == 200
     assert any(item["id"] == atendimento_id for item in resposta_fila.json())
+
+
+def test_transicao_invalida_nao_reinsere_atendimento_na_fila() -> None:
+    resposta = client.post(
+        "/triagens",
+        json={"nome_paciente": "Lucas", "sinais_vitais": _payload_sinais_vitais()},
+    )
+    assert resposta.status_code == 201
+    atendimento_id = resposta.json()["id"]
+    url = f"/atendimentos/{atendimento_id}/avancar"
+
+    assert client.post(url).status_code == 200
+    assert client.post(url).status_code == 200
+    assert client.post(url).status_code == 409
+
+    resposta_fila = client.get("/fila")
+    assert resposta_fila.status_code == 200
+    assert all(item["id"] != atendimento_id for item in resposta_fila.json())
