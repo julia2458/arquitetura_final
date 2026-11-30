@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 
 from triagem.domain.excecoes import AtendimentoNaoEncontrado, TransicaoInvalida
 from triagem.infrastructure.logging_estruturado import configurar_logging
-from triagem.interface.api.routers import atendimentos, fila, triagens
+from triagem.interface.api.routers import atendimentos, fila, metricas, triagens
 
 configurar_logging()
 
@@ -16,6 +16,7 @@ app = FastAPI(
 app.include_router(triagens.router)
 app.include_router(fila.router)
 app.include_router(atendimentos.router)
+app.include_router(metricas.router)
 
 
 @app.exception_handler(AtendimentoNaoEncontrado)
