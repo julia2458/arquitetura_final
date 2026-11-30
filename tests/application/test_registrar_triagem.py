@@ -177,3 +177,4 @@ def test_falha_na_classificacao_nao_notifica_observadores() -> None:
         caso_de_uso.executar(paciente, sinais)
 
     assert observador.atendimentos_notificados == []
+    assert repositorio.listar_fila() == []
