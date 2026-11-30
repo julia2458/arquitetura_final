@@ -37,6 +37,13 @@ A API sobe em `http://127.0.0.1:8000`. Verifique com:
 curl http://127.0.0.1:8000/health
 ```
 
+### Ou via Docker (ver ADR-0004)
+
+```bash
+docker build -t triagem .
+docker run -p 8000:8000 triagem
+```
+
 ### Lint e testes
 
 ```bash
