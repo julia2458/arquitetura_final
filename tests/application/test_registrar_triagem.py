@@ -1,3 +1,5 @@
+import pytest
+
 from triagem.application.registrar_triagem import RegistrarTriagem
 from triagem.domain.atendimento import Atendimento
 from triagem.domain.paciente import Paciente
@@ -115,3 +117,39 @@ def test_registrar_triagem_notifica_na_ordem_de_inscricao() -> None:
     caso_de_uso.executar(paciente, sinais)
 
     assert ordem == ["primeiro", "segundo"]
+
+
+@pytest.mark.parametrize(
+    ("frequencia_cardiaca", "nivel_dor", "consciente", "saturacao", "prioridade_esperada"),
+    [
+        (80, 0, False, 98, Prioridade.VERMELHO),
+        (130, 0, True, 98, Prioridade.LARANJA),
+        (110, 0, True, 98, Prioridade.AMARELO),
+        (80, 2, True, 98, Prioridade.VERDE),
+        (80, 0, True, 98, Prioridade.AZUL),
+    ],
+)
+def test_observador_recebe_prioridade_classificada(
+    frequencia_cardiaca: int,
+    nivel_dor: int,
+    consciente: bool,
+    saturacao: int,
+    prioridade_esperada: Prioridade,
+) -> None:
+    observador = ObservadorDeTeste()
+    caso_de_uso = RegistrarTriagem(
+        ProtocoloManchester(), RepositorioAtendimentosEmMemoria(), [observador]
+    )
+    paciente = Paciente(id="1", nome="Fulano")
+    sinais = SinaisVitais(
+        frequencia_cardiaca=frequencia_cardiaca,
+        pressao_sistolica=120,
+        saturacao_oxigenio=saturacao,
+        nivel_dor=nivel_dor,
+        consciente=consciente,
+    )
+
+    caso_de_uso.executar(paciente, sinais)
+
+    assert len(observador.atendimentos_notificados) == 1
+    assert observador.atendimentos_notificados[0].prioridade is prioridade_esperada
