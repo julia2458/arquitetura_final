@@ -1,0 +1,16 @@
+classDiagram
+    class Atendimento {
+        -_observadores: list~ObservadorDeAtendimento~
+        +adicionar_observador(observador)
+        -_notificar_observadores()
+    }
+    class ObservadorDeAtendimento {
+        <<abstract>>
+        +notificar(atendimento)
+    }
+    class NotificadorLogEstruturado {
+        +notificar(atendimento)
+    }
+
+    Atendimento --> ObservadorDeAtendimento : notifica *
+    ObservadorDeAtendimento <|.. NotificadorLogEstruturado

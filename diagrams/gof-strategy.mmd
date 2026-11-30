@@ -1,0 +1,15 @@
+classDiagram
+    class EstrategiaClassificacaoRisco {
+        <<abstract>>
+        +classificar(sinais: SinaisVitais) Prioridade
+    }
+    class ProtocoloManchester {
+        +classificar(sinais: SinaisVitais) Prioridade
+    }
+    class RegistrarTriagem {
+        -estrategia: EstrategiaClassificacaoRisco
+        +executar(paciente, sinais_vitais) Atendimento
+    }
+
+    EstrategiaClassificacaoRisco <|.. ProtocoloManchester
+    RegistrarTriagem --> EstrategiaClassificacaoRisco : usa
