@@ -50,9 +50,7 @@ def test_registrar_triagem_classifica_e_salva() -> None:
 def test_registrar_triagem_notifica_observador_apos_classificar() -> None:
     observador = ObservadorDeTeste()
     repositorio = RepositorioAtendimentosEmMemoria()
-    caso_de_uso = RegistrarTriagem(
-        ProtocoloManchester(), repositorio, [observador]
-    )
+    caso_de_uso = RegistrarTriagem(ProtocoloManchester(), repositorio, [observador])
     paciente = Paciente(id="1", nome="Fulano")
     sinais = SinaisVitais(
         frequencia_cardiaca=130,
