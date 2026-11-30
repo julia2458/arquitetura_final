@@ -51,17 +51,20 @@ flowchart TB
     equipeSetor["Equipe do setor<br/>(ator)"]
 
     subgraph sistema["Sistema de Triagem de Pronto-Socorro (monolito modular)"]
-        api["API HTTP<br/>(FastAPI / Python)"]
-        armazenamento["Armazenamento de pacientes<br/>e atendimentos<br/>(repositório em memória)"]
+        api["API HTTP<br/>(FastAPI / Python)<br/><br/>inclui o armazenamento em memória —<br/>não é um container separado (ver nível 3)"]
     end
 
     enfermeiro -- "chamada HTTP (REST/JSON)" --> api
-    api -- "chamada (in-process)" --> armazenamento
     api -- "fluxo: notificação de<br/>encaminhamento" --> equipeSetor
 
     style api fill:#1f6feb,color:#fff
-    style armazenamento fill:#2ea043,color:#fff
 ```
+
+> Correção de modelagem: o repositório em memória (ADR-0003) roda dentro do mesmo processo da
+> API — ele não tem deploy próprio, então, em C4, não é um *container*, e sim um *componente*
+> dentro do container "API" (ver nível 3, abaixo). Uma versão anterior deste diagrama mostrava os
+> dois como containers separados, o que estava incoerente com o ADR-0001 (monolito, um processo
+> só).
 
 ### Nível 3 — Componentes
 

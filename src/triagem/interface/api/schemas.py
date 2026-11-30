@@ -1,13 +1,13 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from triagem.domain.atendimento import Atendimento
 
 
 class SinaisVitaisEntrada(BaseModel):
-    frequencia_cardiaca: int
-    pressao_sistolica: int
-    saturacao_oxigenio: int
-    nivel_dor: int
+    frequencia_cardiaca: int = Field(gt=0, le=300, description="batimentos por minuto")
+    pressao_sistolica: int = Field(gt=0, le=300, description="mmHg")
+    saturacao_oxigenio: int = Field(ge=0, le=100, description="percentual de SpO2")
+    nivel_dor: int = Field(ge=0, le=10, description="escala de dor de 0 a 10")
     consciente: bool
 
 

@@ -40,3 +40,15 @@ def test_avancar_atendimento_inexistente_retorna_404() -> None:
     resposta = client.post("/atendimentos/id-que-nao-existe/avancar")
 
     assert resposta.status_code == 404
+
+
+def test_sinais_vitais_fora_da_faixa_retorna_422() -> None:
+    resposta = client.post(
+        "/triagens",
+        json={
+            "nome_paciente": "Fulano",
+            "sinais_vitais": _payload_sinais_vitais(nivel_dor=500, saturacao_oxigenio=-10),
+        },
+    )
+
+    assert resposta.status_code == 422
