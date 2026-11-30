@@ -1,0 +1,33 @@
+flowchart TB
+    enfermeiro["Enfermeiro<br/>(ator)"]
+
+    subgraph interface["interface/api"]
+        router["Router de triagem<br/>(endpoints FastAPI)"]
+    end
+
+    subgraph application["application"]
+        usecase["Casos de uso<br/>(registrar triagem,<br/>avançar atendimento)"]
+    end
+
+    subgraph domain["domain"]
+        entidades["Entidades<br/>(Paciente, Atendimento)"]
+        estrategia["Estratégias de<br/>classificação de risco"]
+        estado["Máquina de estados<br/>do atendimento"]
+    end
+
+    subgraph infrastructure["infrastructure"]
+        repo["Repositório em memória<br/>(implementa o Port de persistência)"]
+        notificador["Notificadores<br/>(implementam o Port de notificação)"]
+    end
+
+    enfermeiro -- "chamada HTTP" --> router
+    router -- "chamada" --> usecase
+    usecase -- "chamada" --> entidades
+    usecase -- "chamada" --> estrategia
+    usecase -- "chamada" --> estado
+    usecase -- "chamada (via Port/abstração)" --> repo
+    usecase -- "evento (via Port/abstração)" --> notificador
+
+    style domain fill:#2ea043,color:#fff
+    style application fill:#1f6feb,color:#fff
+    style infrastructure fill:#8957e5,color:#fff
