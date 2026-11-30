@@ -16,6 +16,15 @@ class ObservadorDeTeste(ObservadorDeAtendimento):
         self.atendimentos_notificados.append(atendimento)
 
 
+class ObservadorDeOrdem(ObservadorDeAtendimento):
+    def __init__(self, nome: str, ordem: list[str]) -> None:
+        self.nome = nome
+        self.ordem = ordem
+
+    def notificar(self, atendimento: Atendimento) -> None:
+        self.ordem.append(self.nome)
+
+
 def test_registrar_triagem_classifica_e_salva() -> None:
     repositorio = RepositorioAtendimentosEmMemoria()
     caso_de_uso = RegistrarTriagem(ProtocoloManchester(), repositorio, observadores=[])
@@ -83,3 +92,26 @@ def test_registrar_triagem_notifica_todos_os_observadores() -> None:
 
     assert primeiro_observador.atendimentos_notificados == [atendimento]
     assert segundo_observador.atendimentos_notificados == [atendimento]
+
+
+def test_registrar_triagem_notifica_na_ordem_de_inscricao() -> None:
+    ordem: list[str] = []
+    primeiro_observador = ObservadorDeOrdem("primeiro", ordem)
+    segundo_observador = ObservadorDeOrdem("segundo", ordem)
+    caso_de_uso = RegistrarTriagem(
+        ProtocoloManchester(),
+        RepositorioAtendimentosEmMemoria(),
+        [primeiro_observador, segundo_observador],
+    )
+    paciente = Paciente(id="1", nome="Fulano")
+    sinais = SinaisVitais(
+        frequencia_cardiaca=80,
+        pressao_sistolica=120,
+        saturacao_oxigenio=98,
+        nivel_dor=2,
+        consciente=True,
+    )
+
+    caso_de_uso.executar(paciente, sinais)
+
+    assert ordem == ["primeiro", "segundo"]
