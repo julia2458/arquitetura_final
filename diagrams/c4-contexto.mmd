@@ -1,0 +1,10 @@
+flowchart TB
+    enfermeiro["Enfermeiro de triagem<br/>(ator)"]
+    equipeSetor["Equipe do setor<br/>(emergência/consultório/observação)<br/>(ator)"]
+
+    sistema["Sistema de Triagem<br/>de Pronto-Socorro"]
+
+    enfermeiro -- "chamada HTTP: registra triagem,<br/>consulta fila priorizada" --> sistema
+    sistema -- "fluxo: notificação de<br/>encaminhamento/mudança de prioridade" --> equipeSetor
+
+    style sistema fill:#1f6feb,color:#fff
