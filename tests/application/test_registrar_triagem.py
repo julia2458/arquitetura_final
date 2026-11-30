@@ -5,6 +5,7 @@ from triagem.domain.atendimento import Atendimento
 from triagem.domain.paciente import Paciente
 from triagem.domain.ports import ObservadorDeAtendimento
 from triagem.domain.prioridade import Prioridade
+from triagem.domain.risco.estrategia import EstrategiaClassificacaoRisco
 from triagem.domain.risco.manchester import ProtocoloManchester
 from triagem.domain.sinais_vitais import SinaisVitais
 from triagem.infrastructure.repositorio_memoria import RepositorioAtendimentosEmMemoria
@@ -153,3 +154,26 @@ def test_observador_recebe_prioridade_classificada(
 
     assert len(observador.atendimentos_notificados) == 1
     assert observador.atendimentos_notificados[0].prioridade is prioridade_esperada
+
+
+def test_falha_na_classificacao_nao_notifica_observadores() -> None:
+    class EstrategiaQueFalha(EstrategiaClassificacaoRisco):
+        def classificar(self, sinais: SinaisVitais) -> Prioridade:
+            raise ValueError("falha na classificação")
+
+    observador = ObservadorDeTeste()
+    repositorio = RepositorioAtendimentosEmMemoria()
+    caso_de_uso = RegistrarTriagem(EstrategiaQueFalha(), repositorio, [observador])
+    paciente = Paciente(id="1", nome="Fulano")
+    sinais = SinaisVitais(
+        frequencia_cardiaca=80,
+        pressao_sistolica=120,
+        saturacao_oxigenio=98,
+        nivel_dor=2,
+        consciente=True,
+    )
+
+    with pytest.raises(ValueError, match="falha na classificação"):
+        caso_de_uso.executar(paciente, sinais)
+
+    assert observador.atendimentos_notificados == []
