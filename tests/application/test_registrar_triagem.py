@@ -57,3 +57,4 @@ def test_registrar_triagem_notifica_observador_apos_classificar() -> None:
     assert atendimento_notificado.prioridade is Prioridade.LARANJA
     assert atendimento_notificado.estado == "aguardando_atendimento"
     assert atendimento_notificado.paciente.nome == paciente.nome
+    assert atendimento_notificado.sinais_vitais == sinais
