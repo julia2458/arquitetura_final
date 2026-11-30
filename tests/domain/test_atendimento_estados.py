@@ -45,9 +45,14 @@ def test_ciclo_de_vida_completo() -> None:
 
 def test_nao_pode_avancar_antes_de_triar() -> None:
     atendimento = _novo_atendimento()
+    espiao = ObservadorEspiao()
+    atendimento.adicionar_observador(espiao)
 
     with pytest.raises(TransicaoInvalida):
         atendimento.avancar()
+
+    assert atendimento.estado == "aguardando_triagem"
+    assert espiao.notificacoes == []
 
 
 def test_nao_pode_avancar_apos_encerrado() -> None:
