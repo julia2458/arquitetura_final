@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from triagem.interface.api.main import app
@@ -52,6 +53,17 @@ def test_sinais_vitais_fora_da_faixa_retorna_422() -> None:
     )
 
     assert resposta.status_code == 422
+
+
+@pytest.mark.parametrize("nome_paciente", ["", " \t "])
+def test_triagem_sem_nome_do_paciente_retorna_422(nome_paciente: str) -> None:
+    resposta = client.post(
+        "/triagens",
+        json={"nome_paciente": nome_paciente, "sinais_vitais": _payload_sinais_vitais()},
+    )
+
+    assert resposta.status_code == 422
+    assert resposta.json()["detail"][0]["loc"] == ["body", "nome_paciente"]
 
 
 def test_atendimento_avanca_ate_encerramento() -> None:

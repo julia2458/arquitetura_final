@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StringConstraints
 
 from triagem.domain.atendimento import Atendimento
 
@@ -12,7 +14,7 @@ class SinaisVitaisEntrada(BaseModel):
 
 
 class TriagemEntrada(BaseModel):
-    nome_paciente: str
+    nome_paciente: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     sinais_vitais: SinaisVitaisEntrada
 
 
