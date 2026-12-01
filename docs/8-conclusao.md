@@ -18,12 +18,14 @@ se confirmou útil nesta própria conclusão, ao reconstruir por que o diagrama 
 
 ## O que não funcionou
 
-O ponto mais sério: **todos os commits de código vieram de uma única pessoa, concentrados em um
-intervalo de poucas horas em um único dia.** Os demais integrantes aprovaram pull requests, mas
-não abriram nenhum PR próprio nem commitaram código. Isso vai contra o que o trabalho pede
-explicitamente — commits distribuídos ao longo do desenvolvimento, com todos os integrantes
-abrindo e revisando PRs — e é o maior risco deste trabalho, porque o histórico do GitHub é parte
-da nota.
+O ponto mais sério, na primeira fase do trabalho: **todos os commits de código vieram de uma única
+pessoa, concentrados em um intervalo de poucas horas em um único dia** (PRs #1 a #8). Os demais
+integrantes só aprovaram pull requests, sem abrir PR próprio nem commitar código — o que vai contra
+o que o trabalho pede explicitamente (commits distribuídos ao longo do desenvolvimento, com todos
+os integrantes abrindo e revisando PRs). Isso só foi corrigido depois, nos PRs #9 a #12, quando
+Marcos, Maysa, Guilherme e Isabelly cada um abriu o próprio PR (testes de estado/observer e a
+validação de nome vazio do paciente) e revisou o de outro colega — mas só porque percebemos o
+problema a tempo de agir, e não porque o plano original já previa essa distribuição.
 
 O fluxo de PRs também teve uma falha estrutural: os PRs #2 a #5 mergearam cada um na branch do PR
 anterior (uma pilha), em vez de na `main` — o que deixou a `main` incompleta até percebermos o
